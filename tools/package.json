@@ -1,0 +1,9 @@
+{
+  "name": "fithabit-tools",
+  "private": true,
+  "description": "Build-time tools only; the app itself has no dependencies.",
+  "type": "module",
+  "devDependencies": {
+    "meshoptimizer": "0.22.0"
+  }
+}

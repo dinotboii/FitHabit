@@ -1,0 +1,14 @@
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/*
+!.vscode/extensions.json
+
+# Dependencies (if you add any later)
+node_modules/
+
+# Build tools
+tools/node_modules/
