@@ -228,6 +228,18 @@
 
       <!-- ===================== Workout ===================== -->
       <div class="view" data-view="workout" hidden>
+        <section id="coach" class="card coach" data-color="coach">
+          <div class="card-head">
+            <div>
+              <h2>Coach</h2>
+              <p id="coach-sub" class="muted"></p>
+            </div>
+            <button id="coach-edit" class="btn ghost small" type="button" hidden>Change my answers</button>
+          </div>
+          <form id="coach-setup" class="coach-setup" hidden></form>
+          <div id="coach-plan" hidden></div>
+        </section>
+
         <div class="gym-grid">
           <section id="session-card" class="card session" data-color="workout">
             <!-- No workout running -->

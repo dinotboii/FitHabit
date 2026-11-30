@@ -55,7 +55,8 @@ function render(state) {
   document.getElementById("hero-kicker-text").textContent = c.kicker;
   document.getElementById("hero-title").textContent = c.title;
   document.getElementById("hero-sub").textContent = c.sub;
-  document.getElementById("hero-start-label").textContent = c.active ? "Continue workout" : "Start a workout";
+  // The button goes to the Workout page, where the Coach card is at the top
+  document.getElementById("hero-start-label").textContent = c.active ? "Continue workout" : state.coach ? "See today's plan" : "Get a workout plan";
 
   const repeat = document.getElementById("hero-repeat");
   repeat.hidden = !c.repeat;

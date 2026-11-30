@@ -1047,6 +1047,8 @@ select.compact { flex: 0 1 12rem; padding-top: 0.45rem; padding-bottom: 0.45rem;
 [data-color="time"]    { --c: var(--c-time);    --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E"); }
 [data-color="anatomy"] { --c: var(--c-anatomy); --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='4.5' r='2'/%3E%3Cpath d='M5 9h14M12 9v6M9 21l3-6 3 6'/%3E%3C/svg%3E"); }
 
+[data-color="coach"]   { --c: var(--c-time);    --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Ccircle cx='12' cy='12' r='5'/%3E%3Ccircle cx='12' cy='12' r='1' fill='black'/%3E%3C/svg%3E"); }
+
 /* Cards: a wash of colour from the top corner, a coloured edge along the top, and an icon by the title */
 .card[data-color] {
   background:
@@ -1383,6 +1385,52 @@ select.compact { flex: 0 1 12rem; padding-top: 0.45rem; padding-bottom: 0.45rem;
 :root[data-theme="dark"] .dot.move { background: var(--c-move); }
 :root[data-theme="dark"] .hero { box-shadow: none; }
 :root[data-theme="dark"] .hero::before { border-color: rgba(255, 255, 255, 0.06); }
+
+/* ---------- Workout: Coach ---------- */
+
+.coach { margin-bottom: 0; }
+.coach-setup { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 1rem 1.5rem; }
+.coach-q { display: flex; flex-direction: column; gap: 0.45rem; }
+.coach-pills { flex-wrap: wrap; }
+.coach-pills .pill { min-width: 0; }
+.coach-setup .coach-actions { grid-column: 1 / -1; }
+.coach-top { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+.coach-kicker { margin: 0; font-size: 0.82rem; color: var(--c, var(--accent)); font-weight: 500; }
+.coach-intro h3 { margin: 0.2rem 0 0.4rem; font-size: 1.6rem; font-weight: 700; letter-spacing: -0.02em; }
+.coach-why { margin: 0; color: var(--muted); line-height: 1.5; max-width: 60ch; }
+.coach-ready { display: flex; flex-direction: column; gap: 0.45rem; padding: 0.9rem 1rem; border: 1px solid var(--border); border-radius: 16px; background: rgba(var(--ink), 0.02); }
+.coach-ready-row { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) 2.6rem; align-items: center; gap: 0.6rem; font-size: 0.85rem; }
+.coach-ready-row strong { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.coach-bar { height: 8px; border-radius: 99px; background: rgba(var(--ink), 0.08); overflow: hidden; }
+.coach-bar i { display: block; height: 100%; border-radius: 99px; background: var(--c-move); }
+.coach-ready-row.ok .coach-bar i { background: var(--c-streak); }
+.coach-ready-row.tired .coach-bar i { background: var(--c-workout); }
+.coach-week { margin: 0.2rem 0 0; }
+.coach-list { list-style: none; margin: 1.25rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.coach-list li { display: flex; align-items: center; gap: 0.75rem; padding: 0.7rem 0.8rem; border: 1px solid var(--border); border-radius: 16px; background: rgba(var(--ink), 0.02); }
+.coach-list .badge { background: color-mix(in srgb, var(--c, var(--accent)) 18%, transparent); color: var(--c, var(--accent)); }
+.coach-item { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; flex: 1; }
+.coach-item .muted { margin: 0; font-size: 0.78rem; }
+.coach-name { align-self: flex-start; padding: 0; border: none; background: none; color: var(--text); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.coach-name:hover { color: var(--c, var(--accent)); text-decoration: underline; }
+.coach-name:focus-visible, .coach-swap:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; border-radius: 6px; }
+.coach-tip { font-size: 0.8rem; color: var(--muted); line-height: 1.4; }
+.coach-target { flex: none; padding: 0.3rem 0.7rem; border-radius: 99px; background: color-mix(in srgb, var(--c, var(--accent)) 14%, transparent); color: var(--text); font-size: 0.82rem; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.coach-swap { flex: none; width: 2.4rem; height: 2.4rem; border: 1px solid var(--border-strong); border-radius: 12px; background: transparent; color: var(--text); font-size: 1.1rem; cursor: pointer; }
+.coach-swap:hover { background: rgba(var(--ink), 0.06); }
+.coach-actions { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-top: 1rem; }
+.coach-actions .muted { margin: 0; }
+
+@media (max-width: 820px) {
+  .coach-top { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+}
+@media (max-width: 520px) {
+  .coach-list li { flex-wrap: wrap; }
+  .coach-item { flex: 1 1 calc(100% - 3.2rem); }
+  .coach-target { margin-left: 2.95rem; }
+  .coach-swap { margin-left: auto; }
+  .coach-actions .btn { flex: 1; justify-content: center; }
+}
 
 /* ---------- Anatomy: muscle guide ---------- */
 

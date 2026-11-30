@@ -256,6 +256,21 @@ export function startFrom(sessionId) {
   begin(old.name, repeatExercises(old));
 }
 
+// Starts a workout that's already filled in (used by the Coach), with its own rest length
+export function startPlanned(name, exercises, restSeconds) {
+  if (getState().activeSession) {
+    toast("Finish or discard the workout you're doing first");
+    location.hash = "#workout";
+    return;
+  }
+  if (restSeconds) {
+    update((s) => {
+      s.settings.restSeconds = restSeconds;
+    });
+  }
+  begin(name, exercises);
+}
+
 // Adds an exercise to the workout, starting one if needed (also used by the Anatomy page tutorials)
 export function addExercise(exerciseId) {
   const ex = exerciseById(exerciseId);

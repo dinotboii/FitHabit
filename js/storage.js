@@ -1,7 +1,7 @@
 // Saves and loads app data in the browser (localStorage), and turns it into / back from backup files.
-// Data shape (version 5):
+// Data shape (version 6):
 // {
-//   version:  5,
+//   version:  6,
 //   settings: {
 //     name: "", theme: "dark" | "light" | "pastel" | "system",
 //     waterGoal: 8, moveGoal: 30, sound: true, recapSeen: "2026-10-26" | null,
@@ -14,6 +14,7 @@
 //   mood:     { "2026-10-26": 4 },     1 (drained) – 5 (great)
 //   sessions: [{ id, name, date, startedAt, endedAt, durationMs, exercises }]   finished gym workouts (the time log)
 //   activeSession: null | { id, name, startedAt, pausedAt, pausedMs, restUntil, restLength, restLeft, exercises }
+//   coach:    null | { goal, equipment, minutes, level, days }   the Coach's answers (see COACH_OPTIONS)
 //     exercises: [{ id, exerciseId?, name, sets: [{ kg, reps, doneAt }] }]   times are Date.now() ms; kg, reps, doneAt may be null
 // }
 
@@ -21,7 +22,7 @@ import { makeId } from "./utils/id.js";
 import { dateKey } from "./utils/dates.js";
 
 export const STORAGE_KEY = "fithabit-data";
-export const SCHEMA_VERSION = 5;
+export const SCHEMA_VERSION = 6;
 
 export const DEFAULT_SETTINGS = {
   name: "",
@@ -51,6 +52,7 @@ export function defaultData(today = dateKey()) {
     mood: {},
     sessions: [],
     activeSession: null,
+    coach: null,
   };
 }
 
@@ -90,6 +92,11 @@ export function migrate(data, today = dateKey()) {
   // v4 → v5: gym sessions (the time log), a workout in progress, and a rest-timer length
   if (data.version === 4) {
     data = { ...data, version: 5, settings: { ...DEFAULT_SETTINGS, ...data.settings }, sessions: data.sessions || [], activeSession: null };
+  }
+
+  // v5 → v6: the Coach's answers (null until you set it up)
+  if (data.version === 5) {
+    data = { ...data, version: 6, coach: data.coach ?? null };
   }
 
   return data;
@@ -135,6 +142,22 @@ function normalizeSession(x) {
     durationMs: Number.isFinite(x.durationMs) && x.durationMs >= 0 ? Math.min(x.durationMs, span) : span,
     exercises: normalizeExercises(x.exercises),
   };
+}
+
+// The Coach's answers. Anything missing or unknown falls back to a sensible default.
+export const COACH_OPTIONS = {
+  goal: ["strength", "muscle", "fit", "lose"],
+  equipment: ["home", "dumbbell", "gym"],
+  minutes: [20, 35, 50],
+  level: ["beginner", "intermediate", "advanced"],
+  days: [2, 3, 4, 5],
+};
+export const COACH_DEFAULTS = { goal: "fit", equipment: "home", minutes: 35, level: "beginner", days: 3 };
+
+function normalizeCoach(x) {
+  if (!isObject(x)) return null;
+  const pick = (key) => (COACH_OPTIONS[key].includes(x[key]) ? x[key] : COACH_DEFAULTS[key]);
+  return { goal: pick("goal"), equipment: pick("equipment"), minutes: pick("minutes"), level: pick("level"), days: pick("days") };
 }
 
 function normalizeActive(x) {
@@ -212,6 +235,7 @@ export function normalizeData(data, today = dateKey()) {
     mood: dateMap(data.mood, intIn(1, 5)),
     sessions: (Array.isArray(data.sessions) ? data.sessions : []).map(normalizeSession).filter(Boolean),
     activeSession: normalizeActive(data.activeSession),
+    coach: normalizeCoach(data.coach),
   };
 }
 

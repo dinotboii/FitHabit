@@ -3,7 +3,7 @@
 A personal fitness app with five pages:
 
 - **Dashboard**: a hero banner that reacts to your day (streak, rings closed, a workout in progress, this week at a glance) with one tap to train or repeat your last workout; colour-coded tiles with 7-day mini charts; habits with streaks, water glasses with a draining bottle, today's progress rings, a mood check-in, a workout log with quick-add presets, and an active-minutes chart with your mood on it.
-- **Workout**: a gym logger. Also has the stopwatch / interval timer for runs and HIIT. Start a workout and the clock runs (pause and resume). Add exercises from the library, log each set's kg and reps next to what you did last time, and tick it off to start a rest timer (60s–3 min, ±15s, skip; it beeps when rest is over). **Finish** saves it to the **Time log**: start and end times, how long it took, time per exercise, this week's total and a bar per day. Repeat any past workout with one tap. A workout in progress survives a reload.
+- **Workout**: a **Coach** that plans your workout if you don't know what to do: answer five questions (goal, equipment, time, level, days a week) and every day it picks upper body, lower body, full body or an easy day based on what you trained in the last 3 days, fills it from the exercise library, suggests weights from last time (more once you hit every rep), lets you swap any exercise and starts it with one tap. Plus a gym logger. Also has the stopwatch / interval timer for runs and HIIT. Start a workout and the clock runs (pause and resume). Add exercises from the library, log each set's kg and reps next to what you did last time, and tick it off to start a rest timer (60s–3 min, ±15s, skip; it beeps when rest is over). **Finish** saves it to the **Time log**: start and end times, how long it took, time per exercise, this week's total and a bar per day. Repeat any past workout with one tap. A workout in progress survives a reload.
   **Share** any workout as an image for social media: a *Photo* card (your own picture with the stats over it), a *Card* with a ring of time per exercise, or a see-through *Sticker* to put on a story. Sizes for posts (4:5), stories (9:16) and squares. On phones it opens the share sheet (Instagram, WhatsApp…), elsewhere it downloads a PNG. Photos stay on your device and aren't saved.
 - **Anatomy**: a rotatable 3D muscle model. Tap a muscle (rear delts, teardrop quad, soleus… 32 in total) to get exercises for home, dumbbells or the gym, each with a step-by-step tutorial and an **Add to workout** button. Below it, the **Muscle guide** lists every muscle by body region with the exercises that train it (main movers first), filterable by equipment and searchable, plus how many sets each muscle got this week.
 - **History**: personal records, a weekly recap compared with the week before, and a habit calendar heatmap.
@@ -44,7 +44,7 @@ js/
     exercises.js          Exercise library + tutorials (home / dumbbell / gym)
   features/
     habits.js  water.js  workouts.js  mood.js  ring.js  stats.js  chart.js     Dashboard
-    gym.js  timelog.js  share.js                                               Workout
+    coach.js  gym.js  timelog.js  share.js                                              Workout
     explorer.js  muscle-model.js  guide.js                                     Anatomy
     timer.js                                                                   Workout (stopwatch)
     records.js  recap.js  heatmap.js                                           History

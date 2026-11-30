@@ -20,6 +20,7 @@ import * as recap from "./features/recap.js";
 import * as heatmap from "./features/heatmap.js";
 import * as guide from "./features/guide.js";
 import * as hero from "./features/hero.js";
+import * as coach from "./features/coach.js";
 
 const VIEWS = ["dashboard", "workout", "anatomy", "history", "settings"];
 const OLD_NAMES = { train: "anatomy" }; // so old links and bookmarks still land somewhere
@@ -63,7 +64,7 @@ document.getElementById("log-workout-btn").addEventListener("click", () => {
 });
 
 // feedback first, so it records the starting milestones before anything changes
-for (const feature of [feedback, settings, hero, stats, ring, mood, habits, water, workouts, chart, timer, gym, timelog, share, explorer, guide, records, recap, heatmap]) {
+for (const feature of [feedback, settings, hero, stats, ring, mood, habits, water, workouts, chart, timer, gym, coach, timelog, share, explorer, guide, records, recap, heatmap]) {
   feature.mount();
 }
 

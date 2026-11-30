@@ -28,6 +28,8 @@ import { getState, replace } from "../js/store.js";
 import { setsByMuscle, guideExercises, searchGuide } from "../js/features/guide.js";
 import { heroContent } from "../js/features/hero.js";
 import { weekSeries } from "../js/features/stats.js";
+import { muscleLoad, readiness, chooseFocus, buildPlan, prescribe, planExercises, GOALS, UPPER, LOWER } from "../js/features/coach.js";
+import { EXERCISES as LIB } from "../js/data/exercises.js";
 
 const today = new Date(2026, 9, 26); // Monday 26 Oct 2026
 
@@ -41,6 +43,7 @@ function state(overrides = {}) {
     mood: {},
     sessions: [],
     activeSession: null,
+    coach: null,
     ...overrides,
   };
 }
@@ -554,7 +557,7 @@ test("migrate v4 → v5 adds sessions and a rest setting; normalize cleans sessi
   delete v4.sessions;
   delete v4.activeSession;
   const data = normalizeData(migrate(v4, "2026-10-26"), "2026-10-26");
-  assert.equal(data.version, 5);
+  assert.equal(data.version, SCHEMA_VERSION);
   assert.deepEqual(data.sessions, []);
   assert.equal(data.activeSession, null);
   assert.equal(data.settings.restSeconds, 90);
@@ -724,4 +727,100 @@ test("tile charts cover the last 7 days as 0–1 heights", () => {
   assert.deepEqual(w.streak, [0, 0, 0, 0, 0, 1, 1]);
   assert.deepEqual(w.workouts, [0, 0, 0, 0, 0.25, 0, 1], "scaled to the busiest day (or the move goal)");
   assert.deepEqual(w.water, [1, 0, 0, 0, 0, 0, 0.5], "capped at the goal");
+});
+
+// ---------- Coach ----------
+
+const HOUR = 3600000;
+const coachState = (coach, sessions = []) => state({ coach, sessions });
+const workout = (at, exerciseId, sets = 4, kg = 60, reps = 10) => ({
+  id: `s${at}`, name: "W", date: dateKey(new Date(at)), startedAt: at, endedAt: at + HOUR, durationMs: HOUR,
+  exercises: [{ id: "e", exerciseId, name: exerciseId, sets: Array.from({ length: sets }, (_, i) => ({ kg, reps, doneAt: at + i * 60000 })) }],
+});
+const NOW = new Date(2026, 9, 28, 18).getTime();
+const beginner = { goal: "fit", equipment: "home", minutes: 35, level: "beginner", days: 3 };
+
+test("coach: muscles tire from recent sets and recover over 3 days", () => {
+  const squats = [workout(NOW - 24 * HOUR, "back-squat", 6)];
+  const load = muscleLoad(squats, NOW);
+  const squat = LIB.find((e) => e.id === "back-squat");
+  assert.ok(squat, "the library has a back squat");
+  assert.ok(load.get(squat.primary[0]) > 3.5 && load.get(squat.primary[0]) < 4.5, "6 sets a day ago ≈ 4");
+  assert.equal(muscleLoad(squats, NOW + 3 * 24 * HOUR).size, 0, "fully recovered after 72 h");
+  assert.ok(readiness(load, LOWER) < 0.5);
+  assert.equal(readiness(load, ["chest-mid", "triceps"]), 1);
+  assert.ok(LOWER.includes("lower-back") && !UPPER.includes("lower-back"), "the lower back counts with the legs");
+});
+
+test("coach: picks full body when fresh, the rested half when not, and an easy day when worn out", () => {
+  assert.equal(chooseFocus(beginner, new Map()).focus, "full");
+  const split = { ...beginner, level: "intermediate", days: 4 };
+  assert.notEqual(chooseFocus(split, new Map()).focus, "full", "4+ days and not a beginner: upper/lower split");
+
+  const legsDay = muscleLoad([workout(NOW - 20 * HOUR, "back-squat", 6), workout(NOW - 19 * HOUR, "deadlift", 5)], NOW);
+  const f = chooseFocus(beginner, legsDay);
+  assert.equal(f.focus, "upper");
+  assert.match(f.why, /legs are still recovering/i);
+
+  const everything = new Map([...legsDay, ...["chest-mid", "lats", "triceps", "delt-front"].map((m) => [m, 6])]);
+  assert.equal(chooseFocus(beginner, everything).focus, "easy");
+});
+
+test("coach: builds a plan from your equipment, sized to your time, with no repeats", () => {
+  const plan = buildPlan(coachState(beginner), NOW);
+  assert.equal(plan.focus, "full");
+  assert.equal(plan.items.length, 5, "35 minutes → 5 exercises");
+  assert.ok(plan.items.every((it) => it.exercise.equipment === "home"));
+  assert.equal(new Set(plan.items.map((it) => it.exercise.id)).size, plan.items.length);
+  assert.equal(plan.rest, GOALS.fit.rest);
+  assert.deepEqual(plan.week, { done: 0, target: 3 });
+  assert.ok(plan.minutes > 15 && plan.minutes < 45, `about ${plan.minutes} min`);
+
+  const gym = buildPlan(coachState({ ...beginner, equipment: "gym", minutes: 50, goal: "strength", level: "advanced" }), NOW);
+  assert.equal(gym.items.length, 6);
+  assert.equal(gym.items[0].exercise.equipment, "gym", "your own equipment comes first");
+  assert.ok(gym.items.filter((it) => it.reps !== null).every((it) => it.sets === 5 && it.reps === 5));
+
+  assert.deepEqual(buildPlan(coachState(beginner), NOW).items.map((i) => i.exercise.id), plan.items.map((i) => i.exercise.id), "same plan all day");
+  const swapped = buildPlan(coachState(beginner), NOW, { 1: 1 });
+  assert.notEqual(swapped.items[1].exercise.id, plan.items[1].exercise.id, "swap gives a different exercise");
+  assert.equal(buildPlan(coachState(null), NOW), null);
+});
+
+test("coach: suggests more weight once you hit every rep, and fills in the workout", () => {
+  const bench = LIB.find((e) => e.id === "bench-press");
+  const hit = prescribe(bench, 3, 10, [workout(NOW - 48 * HOUR, bench.id, 3, 60, 10)]);
+  assert.equal(hit.kg, 62.5);
+  assert.match(hit.tip, /go up to 62.5 kg/);
+  const missed = prescribe(bench, 3, 10, [workout(NOW - 48 * HOUR, bench.id, 3, 60, 8)]);
+  assert.equal(missed.kg, 60);
+  assert.equal(prescribe(bench, 3, 10, []).kg, null);
+
+  const plank = LIB.find((e) => e.id === "plank");
+  assert.equal(prescribe(plank, 3, 10, []).reps, null, "holds keep their time");
+
+  const plan = buildPlan(coachState(beginner), NOW);
+  const ex = planExercises(plan);
+  assert.equal(ex.length, plan.items.length);
+  assert.deepEqual(ex[0].sets[0], { kg: plan.items[0].kg, reps: plan.items[0].reps, doneAt: null });
+  assert.equal(ex[0].sets.length, plan.items[0].sets);
+});
+
+test("coach answers are cleaned up and old data gets an empty coach", () => {
+  assert.equal(normalizeData(state({ coach: "junk" })).coach, null);
+  assert.deepEqual(normalizeData(state({ coach: { goal: "fly", equipment: "gym", minutes: 99 } })).coach, { goal: "fit", equipment: "gym", minutes: 35, level: "beginner", days: 3 });
+  const v5 = { ...state({ version: 5 }) };
+  delete v5.coach;
+  assert.equal(migrate(v5).coach, null);
+  assert.equal(migrate(v5).version, SCHEMA_VERSION);
+});
+
+test("coach: when both halves are tired it says so, and after training it shows the next workout", () => {
+  const both = muscleLoad([workout(NOW - 2 * HOUR, "back-squat", 3), workout(NOW - 2 * HOUR, "bench-press", 3), workout(NOW - 2 * HOUR, "deadlift", 1)], NOW);
+  const f = chooseFocus({ ...beginner, level: "intermediate" }, both);
+  assert.ok(f.upper < 0.6 && f.lower < 0.6 && f.upper >= 0.35);
+  assert.match(f.why, /whole body recently/);
+  const today = buildPlan(coachState(beginner, [workout(NOW - 2 * HOUR, "back-squat", 3)]), NOW);
+  assert.equal(today.trainedToday, true);
+  assert.equal(buildPlan(coachState(beginner), NOW).trainedToday, false);
 });
