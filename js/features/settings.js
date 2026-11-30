@@ -101,7 +101,13 @@ function render(state) {
   setField(document.getElementById("set-mood"), s.showMood);
   setField(document.getElementById("set-banner"), s.showRecapBanner);
   setField(document.getElementById("set-sound"), s.sound);
-  for (const radio of document.querySelectorAll('input[name="theme"]')) setField(radio, radio.value === s.theme);
+  // With "Match my device" on, no card is picked; the one being shown right now gets a dashed outline
+  const shown = resolveTheme(s.theme, lightQuery().matches);
+  for (const radio of document.querySelectorAll('input[name="theme"]')) {
+    setField(radio, radio.value === s.theme);
+    radio.closest(".theme-option").classList.toggle("auto", s.theme === "system" && radio.value === shown);
+  }
+  setField(document.getElementById("set-system"), s.theme === "system");
 }
 
 function switchRow(label, attrs) {
@@ -194,8 +200,12 @@ export function mount() {
     play("tick");
   });
   for (const radio of document.querySelectorAll('input[name="theme"]')) {
-    radio.addEventListener("change", () => setSetting("theme", radio.value));
+    radio.addEventListener("change", () => setSetting("theme", radio.value)); // picking a card turns "Match my device" off
   }
+  // Turning "Match my device" off keeps whatever theme is showing right now, so nothing jumps
+  document.getElementById("set-system").addEventListener("change", (e) => {
+    setSetting("theme", e.target.checked ? "system" : resolveTheme("system", lightQuery().matches));
+  });
 
   mountBackup();
 
@@ -204,7 +214,7 @@ export function mount() {
   });
 
   // Follow the device when the theme is "system"
-  lightQuery().addEventListener("change", () => applyTheme(getState().settings.theme));
+  lightQuery().addEventListener("change", () => render(getState()));
 
   subscribe(render);
 }
