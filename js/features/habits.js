@@ -1,7 +1,9 @@
-import { update, subscribe } from "../store.js";
+import { update, subscribe, getState } from "../store.js";
 import { dateKey, daysAgo, addDays, parseKey } from "../utils/dates.js";
 import { makeId } from "../utils/id.js";
+import { restoreAt } from "../utils/list.js";
 import { play } from "../utils/sound.js";
+import { toast } from "./feedback.js";
 
 // ---------- Rules (pure) ----------
 
@@ -30,13 +32,18 @@ export function doneOn(habits, key) {
   return habits.filter((h) => h.doneDates.includes(key));
 }
 
+// Habits that existed on that day (added on or before it). Habits without a
+// start date count on every day. A check-off on a day always counts.
+export function activeOn(habits, key) {
+  return habits.filter((h) => !h.createdAt || h.createdAt <= key || h.doneDates.includes(key));
+}
 // ---------- Actions ----------
 
 let justChecked = null; // habit id to animate on next render
 
 function addHabit(name) {
   play("tick");
-  update((s) => s.habits.push({ id: makeId(), name, doneDates: [] }));
+  update((s) => s.habits.push({ id: makeId(), name, createdAt: dateKey(), doneDates: [] }));
 }
 
 function toggleHabit(id) {
@@ -51,8 +58,22 @@ function toggleHabit(id) {
 }
 
 function deleteHabit(id) {
+  const index = getState().habits.findIndex((h) => h.id === id);
+  if (index < 0) return;
+  const habit = getState().habits[index];
   update((s) => {
     s.habits = s.habits.filter((h) => h.id !== id);
+  });
+  toast(`Deleted "${habit.name}"`, {
+    action: {
+      label: "Undo",
+      run: () => {
+        play("pop");
+        update((s) => {
+          s.habits = restoreAt(s.habits, habit, index);
+        });
+      },
+    },
   });
 }
 
@@ -87,6 +108,7 @@ function render(state) {
     const del = document.createElement("button");
     del.className = "delete";
     del.title = "Delete habit";
+    del.setAttribute("aria-label", `Delete "${habit.name}"`);
     del.textContent = "×";
     del.addEventListener("click", () => deleteHabit(habit.id));
 

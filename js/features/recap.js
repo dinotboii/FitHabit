@@ -1,6 +1,6 @@
 import { update, subscribe } from "../store.js";
 import { dateKey, addDays, mondayOf, formatKey } from "../utils/dates.js";
-import { doneOn } from "./habits.js";
+import { doneOn, activeOn } from "./habits.js";
 import { glassesOn } from "./water.js";
 import { TYPE_ICONS } from "./workouts.js";
 import { moodFor } from "./mood.js";
@@ -21,7 +21,9 @@ export function summarizeWeek(state, monday) {
   for (const w of workouts) types.set(w.type, (types.get(w.type) || 0) + 1);
   const topType = [...types].sort((a, b) => b[1] - a[1])[0]?.[0] || null;
 
+  // Out of the habits that existed on each day, not today's list × 7
   const habitsDone = keys.reduce((sum, key) => sum + doneOn(state.habits, key).length, 0);
+  const habitsDue = keys.reduce((sum, key) => sum + activeOn(state.habits, key).length, 0);
   const moods = keys.map((key) => state.mood[key]).filter(Boolean);
 
   return {
@@ -29,7 +31,7 @@ export function summarizeWeek(state, monday) {
     end: keys[6],
     workouts: workouts.length,
     minutes: perDay.reduce((sum, d) => sum + d.minutes, 0),
-    habitPct: state.habits.length ? Math.round((habitsDone / (state.habits.length * 7)) * 100) : 0,
+    habitPct: habitsDue ? Math.round((habitsDone / habitsDue) * 100) : 0,
     waterAvg: Math.round((keys.reduce((sum, key) => sum + glassesOn(state.water, key), 0) / 7) * 10) / 10,
     bestDay,
     topType,
@@ -50,6 +52,9 @@ export function weeklyRecap(state, from = new Date()) {
 
 // ---------- View ----------
 
+// Workout types come from saved (possibly imported) data, so escape them before using innerHTML
+const esc = (text) => String(text).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
 function delta(now, before, unit = "") {
   const diff = Math.round((now - before) * 10) / 10;
   if (!diff) return `<span class="delta">same as week before</span>`;
@@ -68,7 +73,7 @@ function render(state) {
   if (!last.active) {
     body.innerHTML = `<p class="muted">Nothing was logged last week. This week is a fresh start 💪</p>`;
   } else {
-    // All values below are numbers or our own labels, so building HTML here is safe
+    // Values below are numbers, our own labels, or escaped with esc()
     body.innerHTML = `
       <div class="recap-metrics">
         <div><span class="tile-label">Workouts</span><strong>${last.workouts}</strong>${delta(last.workouts, before.workouts)}</div>
@@ -78,7 +83,7 @@ function render(state) {
       </div>
       <ul class="recap-highlights">
         ${last.bestDay ? `<li>⭐ Best day: <strong>${formatKey(last.bestDay.date, { weekday: "long" })}</strong> with ${last.bestDay.minutes} active min</li>` : ""}
-        ${last.topType ? `<li>${TYPE_ICONS[last.topType] || "✨"} Favourite workout: <strong>${last.topType}</strong></li>` : ""}
+        ${last.topType ? `<li>${TYPE_ICONS[last.topType] || "✨"} Favourite workout: <strong>${esc(last.topType)}</strong></li>` : ""}
         ${last.moodAvg ? `<li>${moodFor(last.moodAvg).emoji} Average mood: <strong>${moodFor(last.moodAvg).label}</strong></li>` : ""}
       </ul>`;
   }

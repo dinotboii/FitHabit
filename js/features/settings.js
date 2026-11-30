@@ -1,8 +1,10 @@
 // Settings page: your name, daily goals, what the dashboard shows, theme and sound.
 // Also renders the greeting and applies the theme, since both come from settings.
 
-import { update, subscribe, reset, getState } from "../store.js";
+import { update, subscribe, reset, replace, getState } from "../store.js";
+import { parseBackup, serializeBackup, backupFileName } from "../storage.js";
 import { play } from "../utils/sound.js";
+import { skipNextCelebration } from "./feedback.js";
 
 export const TILES = [
   { id: "habits", label: "Habits today" },
@@ -29,9 +31,10 @@ export function clampGoal(key, value) {
   return Math.min(hi, Math.max(lo, n));
 }
 
-// "system" follows the device; returns the theme actually shown
+// The theme actually shown. "system" follows the device (Light by day, Midnight at night).
 export function resolveTheme(theme, deviceIsLight) {
-  return theme === "light" || (theme === "system" && deviceIsLight) ? "light" : "dark";
+  if (theme === "pastel" || theme === "light") return theme;
+  return theme === "system" && deviceIsLight ? "light" : "dark";
 }
 
 // Greeting split into plain and highlighted parts: "Good morning, " + "Dini"
@@ -66,7 +69,7 @@ const lightQuery = () => matchMedia("(prefers-color-scheme: light)");
 function applyTheme(theme) {
   const shown = resolveTheme(theme, lightQuery().matches);
   document.documentElement.dataset.theme = shown;
-  document.querySelector('meta[name="color-scheme"]').content = shown;
+  document.querySelector('meta[name="color-scheme"]').content = shown === "dark" ? "dark" : "light";
 }
 
 function renderGreeting(name) {
@@ -110,6 +113,55 @@ function switchRow(label, attrs) {
   return row;
 }
 
+// ---------- Backups ----------
+
+function setStatus(text, isError = false) {
+  const el = document.getElementById("data-status");
+  el.textContent = text;
+  el.classList.toggle("error", isError);
+}
+
+function exportBackup() {
+  const blob = new Blob([serializeBackup(getState())], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const link = Object.assign(document.createElement("a"), { href: url, download: backupFileName() });
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  setStatus(`Saved ${backupFileName()} to your downloads.`);
+}
+
+async function importBackup(file) {
+  let data;
+  try {
+    data = parseBackup(await file.text());
+  } catch (err) {
+    setStatus(err.message, true);
+    return;
+  }
+  const summary = `${data.habits.length} habit${data.habits.length === 1 ? "" : "s"} and ${data.workouts.length} workout${data.workouts.length === 1 ? "" : "s"}`;
+  if (!confirm(`Replace everything in FitHabit with this backup (${summary})? Your current data will be overwritten.`)) {
+    setStatus("Import cancelled. Nothing was changed.");
+    return;
+  }
+  skipNextCelebration();
+  replace(data);
+  play("success");
+  setStatus(`Imported ${summary}.`);
+}
+
+function mountBackup() {
+  const fileInput = document.getElementById("data-import-file");
+  document.getElementById("data-export").addEventListener("click", exportBackup);
+  document.getElementById("data-import").addEventListener("click", () => fileInput.click());
+  fileInput.addEventListener("change", () => {
+    const [file] = fileInput.files;
+    fileInput.value = ""; // so picking the same file again still fires "change"
+    if (file) importBackup(file);
+  });
+}
+
 export function mount() {
   // Dashboard toggles are built from the lists above
   const tiles = document.getElementById("tile-toggles");
@@ -144,6 +196,8 @@ export function mount() {
   for (const radio of document.querySelectorAll('input[name="theme"]')) {
     radio.addEventListener("change", () => setSetting("theme", radio.value));
   }
+
+  mountBackup();
 
   document.getElementById("settings-reset").addEventListener("click", () => {
     if (confirm("Delete all habits, workouts, water and mood data and reset your settings? This can't be undone.")) reset();

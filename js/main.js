@@ -11,30 +11,39 @@ import * as water from "./features/water.js";
 import * as workouts from "./features/workouts.js";
 import * as chart from "./features/chart.js";
 import * as timer from "./features/timer.js";
+import * as gym from "./features/gym.js";
+import * as timelog from "./features/timelog.js";
+import * as share from "./features/share.js";
 import * as explorer from "./features/explorer.js";
 import * as records from "./features/records.js";
 import * as recap from "./features/recap.js";
 import * as heatmap from "./features/heatmap.js";
+import * as guide from "./features/guide.js";
+import * as hero from "./features/hero.js";
 
-const VIEWS = ["dashboard", "train", "history", "settings"];
+const VIEWS = ["dashboard", "workout", "anatomy", "history", "settings"];
+const OLD_NAMES = { train: "anatomy" }; // so old links and bookmarks still land somewhere
 
-// ---------- Views (hash routing: #dashboard, #train, #history, #settings) ----------
+// ---------- Views (hash routing: #dashboard, #workout, #anatomy, #history, #settings) ----------
 
 function currentView() {
-  const name = location.hash.slice(1);
+  const hash = location.hash.slice(1);
+  const name = OLD_NAMES[hash] ?? hash;
   return VIEWS.includes(name) ? name : "dashboard";
 }
 
 function showView() {
   const name = currentView();
-  for (const view of document.querySelectorAll("[data-view]")) view.hidden = view.dataset.view !== name;
+  if (location.hash.slice(1) in OLD_NAMES) history.replaceState(null, "", `#${name}`);
+  // Only the page containers: other elements (like the model's Front/Side/Back buttons) use data-view too
+  for (const view of document.querySelectorAll(".view[data-view]")) view.hidden = view.dataset.view !== name;
   for (const link of document.querySelectorAll("[data-nav]")) {
     const on = link.getAttribute("href") === `#${name}`;
     link.classList.toggle("active", on);
     if (on) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
-  if (name === "train") explorer.show();
+  if (name === "anatomy") explorer.show();
   window.scrollTo(0, 0);
   notify(); // re-render things that measure their size
 }
@@ -54,7 +63,7 @@ document.getElementById("log-workout-btn").addEventListener("click", () => {
 });
 
 // feedback first, so it records the starting milestones before anything changes
-for (const feature of [feedback, settings, stats, ring, mood, habits, water, workouts, chart, timer, explorer, records, recap, heatmap]) {
+for (const feature of [feedback, settings, hero, stats, ring, mood, habits, water, workouts, chart, timer, gym, timelog, share, explorer, guide, records, recap, heatmap]) {
   feature.mount();
 }
 

@@ -35,15 +35,48 @@ export function newMilestones(before, after) {
 
 // ---------- View ----------
 
-export function toast(message) {
+// A short message. With `action: { label, run }` it gets a button (e.g. Undo) and stays longer.
+export function toast(message, { action } = {}) {
   const wrap = document.getElementById("toasts");
   const el = document.createElement("div");
-  el.className = "toast";
+  el.className = "toast" + (action ? " has-action" : "");
   el.setAttribute("role", "status");
-  el.textContent = message;
+  el.append(message);
+
+  let timers = [];
+  const close = () => {
+    timers.forEach(clearTimeout);
+    el.classList.add("leaving");
+    setTimeout(() => el.remove(), 400);
+  };
+  const schedule = () => {
+    timers = [setTimeout(close, action ? 6000 : 2800)];
+  };
+
+  if (action) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "toast-action";
+    btn.textContent = action.label;
+    btn.addEventListener("click", () => {
+      action.run();
+      close();
+    });
+    el.append(btn);
+    // Don't vanish while the pointer or keyboard focus is on it
+    el.addEventListener("pointerenter", () => timers.forEach(clearTimeout));
+    el.addEventListener("pointerleave", schedule);
+    el.addEventListener("focusin", () => timers.forEach(clearTimeout));
+    el.addEventListener("focusout", schedule);
+  }
+
   wrap.append(el);
-  setTimeout(() => el.classList.add("leaving"), 2800);
-  setTimeout(() => el.remove(), 3200);
+  schedule();
+}
+
+// Lets one change (e.g. importing a backup) through without confetti for "new" records
+export function skipNextCelebration() {
+  previous = null;
 }
 
 export function celebrate(messages) {

@@ -1,4 +1,5 @@
-import { update, subscribe } from "../store.js";
+import { update, subscribe, getState } from "../store.js";
+import { restoreAt } from "../utils/list.js";
 import { dateKey, daysAgo, formatKey } from "../utils/dates.js";
 import { makeId } from "../utils/id.js";
 import { play } from "../utils/sound.js";
@@ -63,8 +64,22 @@ export function addWorkout(type, minutes, note) {
 }
 
 function deleteWorkout(id) {
+  const index = getState().workouts.findIndex((w) => w.id === id);
+  if (index < 0) return;
+  const workout = getState().workouts[index];
   update((s) => {
     s.workouts = s.workouts.filter((w) => w.id !== id);
+  });
+  toast(`Deleted ${workout.type} · ${workout.minutes} min`, {
+    action: {
+      label: "Undo",
+      run: () => {
+        play("pop");
+        update((s) => {
+          s.workouts = restoreAt(s.workouts, workout, index);
+        });
+      },
+    },
   });
 }
 
@@ -124,6 +139,7 @@ function render(state) {
     const del = document.createElement("button");
     del.className = "delete";
     del.title = "Delete workout";
+    del.setAttribute("aria-label", `Delete ${w.type} workout`);
     del.textContent = "×";
     del.addEventListener("click", () => deleteWorkout(w.id));
 

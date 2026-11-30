@@ -1,11 +1,15 @@
 # FitHabit Dashboard
 
-A personal fitness dashboard with four pages:
+A personal fitness app with five pages:
 
-- **Dashboard**: habits with streaks, water glasses with a draining bottle, today's progress rings, a mood check-in, a workout log with quick-add presets, and an active-minutes chart with your mood on it.
-- **Train**: a rotatable 3D muscle model. Tap a muscle (rear delts, teardrop quad, soleus… 32 in total) to get exercises for home, dumbbells or the gym, each with a step-by-step tutorial. There's also a stopwatch / interval timer that logs the workout when you finish.
+- **Dashboard**: a hero banner that reacts to your day (streak, rings closed, a workout in progress, this week at a glance) with one tap to train or repeat your last workout; colour-coded tiles with 7-day mini charts; habits with streaks, water glasses with a draining bottle, today's progress rings, a mood check-in, a workout log with quick-add presets, and an active-minutes chart with your mood on it.
+- **Workout**: a gym logger. Also has the stopwatch / interval timer for runs and HIIT. Start a workout and the clock runs (pause and resume). Add exercises from the library, log each set's kg and reps next to what you did last time, and tick it off to start a rest timer (60s–3 min, ±15s, skip; it beeps when rest is over). **Finish** saves it to the **Time log**: start and end times, how long it took, time per exercise, this week's total and a bar per day. Repeat any past workout with one tap. A workout in progress survives a reload.
+  **Share** any workout as an image for social media: a *Photo* card (your own picture with the stats over it), a *Card* with a ring of time per exercise, or a see-through *Sticker* to put on a story. Sizes for posts (4:5), stories (9:16) and squares. On phones it opens the share sheet (Instagram, WhatsApp…), elsewhere it downloads a PNG. Photos stay on your device and aren't saved.
+- **Anatomy**: a rotatable 3D muscle model. Tap a muscle (rear delts, teardrop quad, soleus… 32 in total) to get exercises for home, dumbbells or the gym, each with a step-by-step tutorial and an **Add to workout** button. Below it, the **Muscle guide** lists every muscle by body region with the exercises that train it (main movers first), filterable by equipment and searchable, plus how many sets each muscle got this week.
 - **History**: personal records, a weekly recap compared with the week before, and a habit calendar heatmap.
-- **Settings**: your name in the greeting, water and move goals, which tiles/rings/sections the Dashboard shows, a dark/light/system theme, sound, and resetting your data.
+- **Settings**: your name in the greeting, water and move goals, which tiles/rings/sections the Dashboard shows, three themes (Midnight: dark with teal accents; Light; and a Pastel theme made for kids) or Match my device, sound, exporting / importing a JSON backup, and resetting your data.
+
+Deleting a habit or workout shows an **Undo** toast for a few seconds. Habits remember the day they were added, so the heatmap and weekly recap don't count earlier days against them. Open tabs stay in sync with each other.
 
 It also has celebrations (confetti and toasts for finishing all habits, hitting your water goal or setting a new record) and small synthesised sounds (toggle with the speaker button).
 
@@ -31,21 +35,23 @@ node --test
 index.html                Page layout: sidebar + Dashboard / Train / History views
 css/style.css             Theme tokens and all styling
 js/
-  main.js                 Entry point: view routing (#dashboard, #train, #history), mounts features
+  main.js                 Entry point: view routing (#dashboard, #workout, #anatomy, #history, #settings), mounts features
   store.js                App state: update() saves + re-renders, subscribe(), reset()
-  storage.js              localStorage + data versioning (migrate)
-  utils/                  dates, ids, sound (Web Audio), confetti
+  storage.js              localStorage, data versioning (migrate), cleanup (normalizeData) and backups
+  utils/                  dates, ids, lists, sound (Web Audio), confetti
   data/
     muscles.js            The 32 muscles on the model
     exercises.js          Exercise library + tutorials (home / dumbbell / gym)
   features/
     habits.js  water.js  workouts.js  mood.js  ring.js  stats.js  chart.js     Dashboard
-    explorer.js  muscle-model.js  timer.js                                     Train
+    gym.js  timelog.js  share.js                                               Workout
+    explorer.js  muscle-model.js  guide.js                                     Anatomy
+    timer.js                                                                   Workout (stopwatch)
     records.js  recap.js  heatmap.js                                           History
     feedback.js           Toasts, celebrations, sound toggle
     settings.js           Settings page, greeting and theme
   vendor/three.module.min.js   three.js r160 (MIT), only loaded when Train is opened
-assets/anatomy.bin        3D muscles + skeleton (BodyParts3D, CC BY 4.0), 2.4 MB, loaded with the Train page
+assets/anatomy.bin        3D muscles + skeleton (BodyParts3D, CC BY 4.0), 2.4 MB, loaded with the Anatomy page
 tools/build-anatomy.mjs   Builds assets/anatomy.bin from the BodyParts3D download
 tests/logic.test.js       Tests for the pure logic and the exercise data
 ```
@@ -57,7 +63,7 @@ Each feature file has the same parts: **Rules** (pure functions, testable), **Ac
 1. Add a card to the right view in `index.html`.
 2. Create `js/features/<name>.js` with a `mount()` that calls `subscribe(render)`.
 3. Add it to the list at the bottom of `js/main.js`.
-4. If it stores new data, bump `SCHEMA_VERSION` in `storage.js` and add a step to `migrate()`.
+4. If it stores new data, bump `SCHEMA_VERSION` in `storage.js`, add a step to `migrate()`, and keep the new fields in `normalizeData()` (anything it doesn't know about is dropped on load and import).
 
 ### Adding an exercise
 
@@ -65,7 +71,7 @@ Add an entry to `EXERCISES` in `js/data/exercises.js` with `primary` / `secondar
 
 ## About the 3D model
 
-The muscles and skeleton are real anatomy from [BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/), © The Database Center for Life Science, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The credit line under the model on the Train page is required by that licence, so keep it.
+The muscles and skeleton are real anatomy from [BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/), © The Database Center for Life Science, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The credit line under the model on the Anatomy page is required by that licence, so keep it.
 
 Changes made for FitHabit: meshes simplified from 2.75 million to about 270,000 triangles, converted to metres with Y up, grouped into the 32 muscles in `muscles.js`, and recoloured. BodyParts3D has no latissimus dorsi or rectus abdominis, so the build script sculpts those two onto the torso surface.
 
@@ -82,8 +88,10 @@ Add `--inspect` at the end to print each part's size and position without writin
 ## Feature ideas for later
 
 - [ ] XP, levels and achievement badges
-- [ ] Settings panel (name, water / move goals, accent colour)
+- [x] Settings panel (name, water / move goals, theme)
+- [ ] Accent colour setting
 - [ ] Body weight log with a trend line
-- [ ] Export / import data as JSON
+- [x] Export / import data as JSON
+- [ ] Log workouts for past days, and edit them
 - [ ] Reminders via browser notifications
 - [ ] Turn it into an installable phone app (PWA)

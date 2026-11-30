@@ -45,9 +45,16 @@ function elapsed() {
   return banked + (running ? Date.now() - startedAt : 0);
 }
 
+// A number typed into an interval field, kept within its limits; empty or junk → fallback
+export function readSetting(value, fallback, min) {
+  const n = Math.round(Number(value));
+  return value === "" || !Number.isFinite(n) ? fallback : Math.max(min, n);
+}
+
 function config() {
-  const num = (id, fallback) => Math.max(1, Number(document.getElementById(id).value) || fallback);
-  return { work: num("int-work", 40), rest: num("int-rest", 20), rounds: num("int-rounds", 8) };
+  const num = (id, fallback, min) => readSetting(document.getElementById(id).value, fallback, min);
+  // Rest may be 0 (back-to-back rounds); work and rounds need at least 1
+  return { work: num("int-work", 40, 1), rest: num("int-rest", 20, 0), rounds: num("int-rounds", 8, 1) };
 }
 
 function start() {
@@ -97,7 +104,8 @@ export function startWith(name) {
     setMode("stopwatch");
     start();
   }
-  document.getElementById("timer-card").scrollIntoView({ behavior: "smooth", block: "center" });
+  location.hash = "#workout"; // the timer lives on the Workout page
+  requestAnimationFrame(() => document.getElementById("timer-card").scrollIntoView({ behavior: "smooth", block: "center" }));
 }
 
 function setExercise(name) {

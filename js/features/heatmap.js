@@ -2,6 +2,7 @@
 
 import { subscribe, getState } from "../store.js";
 import { dateKey, addDays, mondayOf, formatKey } from "../utils/dates.js";
+import { activeOn, doneOn } from "./habits.js";
 
 const WEEKS = 20;
 let selected = "all";
@@ -17,10 +18,12 @@ export function heatmapWeeks(habits, habitId = "all", today = new Date(), weeks 
   return Array.from({ length: weeks }, (_, w) =>
     Array.from({ length: 7 }, (_, d) => {
       const key = dateKey(addDays(first, w * 7 + d));
-      if (key > todayKey) return { date: key, level: null, done: 0, total: tracked.length };
-      const done = tracked.filter((h) => h.doneDates.includes(key)).length;
-      const level = tracked.length ? Math.ceil((done / tracked.length) * 4) : 0;
-      return { date: key, level, done, total: tracked.length };
+      if (key > todayKey) return { date: key, level: null, done: 0, total: 0 };
+      // Only habits that existed that day count, so new habits don't make old days look missed
+      const active = activeOn(tracked, key);
+      const done = doneOn(active, key).length;
+      const level = active.length ? Math.ceil((done / active.length) * 4) : 0;
+      return { date: key, level, done, total: active.length };
     }),
   );
 }
@@ -58,7 +61,8 @@ function render(state) {
       } else {
         cell.dataset.level = day.level;
         if (day.total && day.done === day.total) perfect++;
-        cell.title = `${formatKey(day.date, { weekday: "short", day: "numeric", month: "short" })}: ${day.done}/${day.total} done`;
+        const when = formatKey(day.date, { weekday: "short", day: "numeric", month: "short" });
+        cell.title = day.total ? `${when}: ${day.done}/${day.total} done` : `${when}: no habits yet`;
       }
       grid.append(cell);
     }

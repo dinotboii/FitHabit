@@ -1,10 +1,11 @@
-// Train page: pick a muscle on the 3D model (or from the list), see exercises
+// Anatomy page: pick a muscle on the 3D model (or from the list), see exercises
 // for your equipment, and open a step-by-step tutorial.
 
 import { MUSCLES, REGIONS, muscleById } from "../data/muscles.js";
 import { EQUIPMENT, exercisesFor, exerciseById } from "../data/exercises.js";
 import { play } from "../utils/sound.js";
 import { startWith } from "./timer.js";
+import { addExercise } from "./gym.js";
 
 const POPULAR = ["glute-max", "lats", "delt-rear", "abs", "quads-vm", "triceps"];
 
@@ -22,7 +23,7 @@ function h(tag, props = {}, ...children) {
 
 // ---------- Model ----------
 
-// The 3D model (and three.js) only loads the first time the Train page opens
+// The 3D model (and three.js) only loads the first time the Anatomy page opens
 export function show() {
   if (loading) return;
   const host = document.getElementById("model");
@@ -58,7 +59,7 @@ function showLabel(id, x, y) {
 
 // ---------- Actions ----------
 
-function selectMuscle(id, { turn = false } = {}) {
+export function selectMuscle(id, { turn = false } = {}) {
   selected = id;
   play("tick");
   document.getElementById("muscle-select").value = id;
@@ -123,7 +124,7 @@ function renderPanel() {
   );
 }
 
-function openTutorial(id) {
+export function openTutorial(id) {
   const ex = exerciseById(id);
   const dialog = document.getElementById("tutorial");
   const body = document.getElementById("tutorial-body");
@@ -159,6 +160,15 @@ function openTutorial(id) {
       h("button", {
         type: "button",
         className: "btn",
+        textContent: "＋ Add to workout",
+        onclick: () => {
+          dialog.close();
+          addExercise(ex.id);
+        },
+      }),
+      h("button", {
+        type: "button",
+        className: "btn ghost",
         textContent: "▶ Start timer",
         onclick: () => {
           dialog.close();
