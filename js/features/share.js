@@ -16,7 +16,9 @@ export const SIZES = {
 };
 export const STYLES = { photo: "Photo", card: "Card", sticker: "Sticker" };
 
-const COLORS = ["#e7b2da", "#8ab4f8", "#4ade80", "#f5b86b", "#c48bb6", "#7dd3c0"];
+// Midnight palette, matching the app and the Lap logo
+const COLORS = ["#2dd4bf", "#60a5fa", "#a3e635", "#fb7185", "#fbbf24", "#a78bfa"];
+const ACCENT = "#5eead4";
 const FONT = "Poppins, system-ui, sans-serif";
 
 const opts = { style: "card", size: "post", focus: 0.5, exercises: true };
@@ -73,16 +75,35 @@ function fitTitle(ctx, text, max, size, min, weight = 700) {
   return { text: fit(ctx, text, max), px: min };
 }
 
+// The Lap logo (same shapes as the SVG in index.html, 48 units square) and the FitHabit name
 function logo(ctx, x, y, u, color = "#fff") {
   ctx.save();
   ctx.translate(x, y);
-  ctx.scale(u * 2, u * 2);
-  ctx.strokeStyle = "#e7b2da";
-  ctx.lineWidth = 2.4;
-  ctx.lineCap = ctx.lineJoin = "round";
-  ctx.beginPath();
-  ctx.moveTo(3, 12); ctx.lineTo(7, 12); ctx.lineTo(9.5, 6); ctx.lineTo(14.5, 18); ctx.lineTo(17, 12); ctx.lineTo(21, 12);
+  ctx.scale(u, u);
+  ctx.lineCap = "round";
+  const track = () => {
+    ctx.beginPath();
+    ctx.roundRect(4.5, 12, 39, 24, 12);
+  };
+  const lap = 2 * (39 - 24) + 2 * Math.PI * 12; // perimeter of the track
+  ctx.lineWidth = 5;
+  track();
+  ctx.strokeStyle = "rgba(45, 212, 191, 0.3)";
   ctx.stroke();
+  track();
+  ctx.setLineDash([lap * 0.72, lap]);
+  ctx.strokeStyle = "#2dd4bf";
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.roundRect(13, 19.5, 22, 9, 4.5);
+  ctx.strokeStyle = "#60a5fa";
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(12.5, 12, 4.8, 0, Math.PI * 2);
+  ctx.fillStyle = "#a3e635";
+  ctx.fill();
   ctx.restore();
   ctx.fillStyle = color;
   ctx.font = `600 ${40 * u}px ${FONT}`;
@@ -138,8 +159,8 @@ function drawPhoto(ctx, W, H, u, s, sum) {
     ctx.drawImage(photo.img, c.sx, c.sy, c.sw, c.sh, 0, 0, W, H);
   } else {
     const g = ctx.createLinearGradient(0, 0, W, H);
-    g.addColorStop(0, "#7d4f71");
-    g.addColorStop(1, "#1a1419");
+    g.addColorStop(0, "#0f766e");
+    g.addColorStop(1, "#0b1117");
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
   }
@@ -176,7 +197,7 @@ function drawPhoto(ctx, W, H, u, s, sum) {
   ctx.fillStyle = "#fff";
   ctx.font = `700 ${t.px}px ${FONT}`;
   ctx.fillText(t.text, pad, y);
-  ctx.fillStyle = "#e7b2da";
+  ctx.fillStyle = ACCENT;
   ctx.font = `500 ${32 * u}px ${FONT}`;
   ctx.fillText(fit(ctx, dateLine(s), W - 2 * pad), pad, y - t.px - 14 * u);
 }
@@ -184,18 +205,18 @@ function drawPhoto(ctx, W, H, u, s, sum) {
 function drawCard(ctx, W, H, u, s, sum) {
   const pad = 72 * u;
   const g = ctx.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, "#2a1a27");
-  g.addColorStop(1, "#0d0a0e");
+  g.addColorStop(0, "#102029");
+  g.addColorStop(1, "#070b10");
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, W, H);
   const glow = ctx.createRadialGradient(W / 2, H * 0.42, 0, W / 2, H * 0.42, W * 0.7);
-  glow.addColorStop(0, "rgba(196,139,182,0.28)");
-  glow.addColorStop(1, "rgba(196,139,182,0)");
+  glow.addColorStop(0, "rgba(45,212,191,0.18)");
+  glow.addColorStop(1, "rgba(45,212,191,0)");
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, W, H);
 
   logo(ctx, pad, pad, u);
-  ctx.fillStyle = "#e7b2da";
+  ctx.fillStyle = ACCENT;
   ctx.font = `500 ${32 * u}px ${FONT}`;
   const dateY = pad + 140 * u;
   ctx.fillText(fit(ctx, dateLine(s), W - 2 * pad), pad, dateY);
@@ -261,7 +282,7 @@ function drawCard(ctx, W, H, u, s, sum) {
       a += span;
     });
   } else {
-    ctx.strokeStyle = "#c48bb6";
+    ctx.strokeStyle = "#2dd4bf";
     ctx.beginPath();
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
     ctx.stroke();

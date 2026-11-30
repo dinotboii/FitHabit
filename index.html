@@ -14,7 +14,12 @@
       document.querySelector('meta[name="color-scheme"]').content = shown === "dark" ? "dark" : "light";
     } catch {}
   </script>
-  <title>FitHabit Dashboard</title>
+  <title>FitHabit</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+  <link rel="apple-touch-icon" href="assets/icon-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-title" content="FitHabit">
+  <meta name="theme-color" content="#0b1117">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Fredoka:wght@400;500;600;700&display=swap">
@@ -25,7 +30,12 @@
     <!-- Sidebar -->
     <aside class="sidebar">
       <a class="brand" href="#dashboard">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.5-6 5 12 2.5-6h4"/></svg>
+        <svg class="lap" viewBox="0 0 48 48" aria-hidden="true">
+          <rect class="lap-faint" x="4.5" y="12" width="39" height="24" rx="12"/>
+          <rect class="lap-done" x="4.5" y="12" width="39" height="24" rx="12" pathLength="100"/>
+          <rect class="lap-inner" x="13" y="19.5" width="22" height="9" rx="4.5"/>
+          <circle class="lap-runner" cx="12.5" cy="12" r="4.8"/>
+        </svg>
         <span class="brand-name">FitHabit</span>
       </a>
 

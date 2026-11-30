@@ -51,6 +51,7 @@ js/
     feedback.js           Toasts, celebrations, sound toggle
     settings.js           Settings page, greeting and theme
   vendor/three.module.min.js   three.js r160 (MIT), only loaded when Train is opened
+assets/icon*.svg, icon-*.png  The "Lap" logo: favicon, iPhone/Android home-screen icons (manifest.webmanifest)
 assets/anatomy.bin        3D muscles + skeleton (BodyParts3D, CC BY 4.0), 2.4 MB, loaded with the Anatomy page
 tools/build-anatomy.mjs   Builds assets/anatomy.bin from the BodyParts3D download
 tests/logic.test.js       Tests for the pure logic and the exercise data

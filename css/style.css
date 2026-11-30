@@ -178,7 +178,13 @@ h2 { font-size: 1.05rem; }
   font-weight: 600;
   text-decoration: none;
 }
-.brand svg { width: 24px; height: 24px; stroke: var(--accent-strong); stroke-width: 2.2; }
+/* Logo "Lap": a running track, three-quarters done, with the runner as a dot. Colours follow the theme. */
+.brand svg.lap { width: 30px; height: 30px; fill: none; stroke-linecap: round; }
+.lap-faint, .lap-done { stroke: var(--accent); stroke-width: 5; }
+.lap-faint { opacity: 0.3; }
+.lap-done { stroke-dasharray: 72 100; }
+.lap-inner { stroke: var(--c-water); stroke-width: 3; }
+.lap-runner { fill: var(--c-move); stroke: none; }
 
 .nav { display: flex; flex-direction: column; gap: 0.35rem; }
 .nav a, .nav-btn {
