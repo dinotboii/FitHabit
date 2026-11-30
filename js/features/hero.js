@@ -2,6 +2,7 @@
 // with one tap to train and a strip of this week's days filled by active minutes.
 
 import { subscribe } from "../store.js";
+import { hiddenRings } from "../utils/features.js";
 import { addDays, dateKey, mondayOf, formatKey } from "../utils/dates.js";
 import { currentStreak } from "./habits.js";
 import { todayProgress } from "./ring.js";
@@ -9,10 +10,17 @@ import { recentTemplates, startFrom } from "./gym.js";
 
 // ---------- Rules (pure) ----------
 
+// The badge when habits are off: workouts this week, against the Coach's target if there is one
+function workoutsKicker(count, target) {
+  if (target) return `${Math.min(count, target)} of ${target} workouts this week`;
+  return count ? `${count} workout${count === 1 ? "" : "s"} this week` : "First workout of the week";
+}
+
 export function heroContent(state, now = new Date()) {
   const today = dateKey(now);
   const p = todayProgress(state, now);
-  const rings = [["habits", p.habits], ["water", p.water], ["move", p.move]].filter(([id]) => !state.settings.hiddenRings.includes(id));
+  const hidden = hiddenRings(state.settings);
+  const rings = [["habits", p.habits], ["water", p.water], ["move", p.move]].filter(([id]) => !hidden.includes(id));
   const closed = rings.filter(([, v]) => v >= 1).length;
   const minutes = state.workouts.filter((w) => w.date === today).reduce((n, w) => n + w.minutes, 0);
   const streak = Math.max(0, ...state.habits.map((h) => currentStreak(h.doneDates, now)));
@@ -36,15 +44,19 @@ export function heroContent(state, now = new Date()) {
     const mins = state.workouts.filter((w) => w.date === key).reduce((n, w) => n + w.minutes, 0);
     return { date: key, minutes: mins, fill: Math.min(1, mins / goal), today: key === today, future: key > today };
   });
+  const activeDays = week.filter((d) => d.minutes > 0).length;
 
   return {
-    kicker: streak ? `${streak}-day streak` : "Start a streak today",
+    // With habits switched off, the badge counts workouts instead of a habit streak
+    kicker: state.settings.showHabits
+      ? (streak ? `${streak}-day streak` : "Start a streak today")
+      : workoutsKicker(state.workouts.filter((w) => w.date >= dateKey(monday)).length, state.coach?.days),
     title,
     sub: parts.join(" · "),
     active: !!state.activeSession,
     repeat: state.activeSession ? null : recentTemplates(state.sessions, 1)[0] ?? null,
     week,
-    activeDays: week.filter((d) => d.minutes > 0).length,
+    activeDays,
   };
 }
 

@@ -5,6 +5,7 @@ import { dateKey } from "../utils/dates.js";
 import { doneOn } from "./habits.js";
 import { glassesOn } from "./water.js";
 import { minutesByDay } from "./workouts.js";
+import { hiddenRings } from "../utils/features.js";
 
 // ---------- Rules (pure) ----------
 
@@ -37,7 +38,7 @@ function render(state) {
     // Rings use pathLength="100", so the offset is simply the % left
     document.getElementById(`ring-${ring}`).style.strokeDashoffset = 100 - p[ring] * 100;
   }
-  const hidden = state.settings.hiddenRings;
+  const hidden = hiddenRings(state.settings);
   for (const el of document.querySelectorAll("[data-ring]")) el.hidden = hidden.includes(el.dataset.ring);
   const overall = overallProgress(p, hidden);
   document.querySelector(".rings-row").hidden = overall === null;

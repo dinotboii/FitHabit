@@ -14,8 +14,8 @@ import { personalRecords, RECORD_LABELS } from "./records.js";
 
 export function milestones(state, today = dateKey()) {
   return {
-    allHabits: state.habits.length > 0 && doneOn(state.habits, today).length === state.habits.length,
-    waterGoal: glassesOn(state.water, today) >= state.settings.waterGoal,
+    allHabits: state.settings.showHabits && state.habits.length > 0 && doneOn(state.habits, today).length === state.habits.length,
+    waterGoal: state.settings.showWater && glassesOn(state.water, today) >= state.settings.waterGoal,
     records: personalRecords(state),
   };
 }

@@ -134,6 +134,16 @@
             <span id="stat-water" class="tile-value">0 / 8</span>
             <div class="tile-foot"><span id="stat-water-note" class="tile-note"></span><span id="spark-water" class="spark" aria-hidden="true"></span></div>
           </div>
+          <div class="card tile" data-tile="sets" data-color="time">
+            <span class="tile-label">Sets this week</span>
+            <span id="stat-sets" class="tile-value">0</span>
+            <div class="tile-foot"><span id="stat-sets-note" class="tile-note"></span><span id="spark-sets" class="spark" aria-hidden="true"></span></div>
+          </div>
+          <div class="card tile" data-tile="minutes" data-color="move">
+            <span class="tile-label">Active today</span>
+            <span id="stat-minutes" class="tile-value">0 min</span>
+            <div class="tile-foot"><span id="stat-minutes-note" class="tile-note"></span><span id="spark-minutes" class="spark" aria-hidden="true"></span></div>
+          </div>
         </section>
 
         <div class="grid">
@@ -163,7 +173,7 @@
           </section>
 
           <!-- Habits -->
-          <section class="card" data-color="habits">
+          <section class="card" data-color="habits" data-feature="habits">
             <div class="card-head">
               <h2>Daily habits</h2>
               <span id="habit-count" class="chip"></span>
@@ -176,7 +186,7 @@
           </section>
 
           <!-- Water -->
-          <section class="card glow" data-color="water">
+          <section class="card glow" data-color="water" data-feature="water">
             <h2>Hydration</h2>
             <p class="muted">Tap a glass when you drink one.</p>
             <div class="water-row">
@@ -438,7 +448,7 @@
             <span id="pr-week" class="tile-value">–</span>
             <span id="pr-week-note" class="tile-note"></span>
           </div>
-          <div class="card tile" data-color="streak">
+          <div class="card tile" data-color="streak" data-feature="habits">
             <span class="tile-label">Longest streak</span>
             <span id="pr-streak" class="tile-value">–</span>
             <span id="pr-streak-note" class="tile-note"></span>
@@ -456,7 +466,7 @@
             <div id="recap-body"></div>
           </section>
 
-          <section class="card span-2" data-color="habits">
+          <section class="card span-2" data-color="habits" data-feature="habits">
             <div class="card-head">
               <div>
                 <h2>Habit calendar</h2>
@@ -494,7 +504,7 @@
             <section class="card settings-card">
               <h2>Daily goals</h2>
               <p class="muted">Used by the rings, tiles and celebrations.</p>
-              <label class="field-row">Water
+              <label class="field-row" data-feature="water">Water
                 <span class="unit-input"><input id="set-water" type="number" min="1" max="20" step="1" inputmode="numeric"> glasses a day</span>
               </label>
               <label class="field-row">Move
@@ -542,6 +552,11 @@
             <section class="card settings-card">
               <h2>Dashboard</h2>
               <p class="muted">Choose what the Dashboard shows.</p>
+              <div class="setting-group">
+                <span class="tile-label">Tracking</span>
+                <label class="switch-row"><span class="two-line">Daily habits<span class="muted">Habit list, streaks and the habit calendar</span></span><input id="set-habits" type="checkbox" class="switch"></label>
+                <label class="switch-row"><span class="two-line">Water<span class="muted">Glasses of water and the water ring</span></span><input id="set-water-track" type="checkbox" class="switch"></label>
+              </div>
               <div class="setting-group">
                 <span class="tile-label">Summary tiles</span>
                 <div id="tile-toggles"></div>

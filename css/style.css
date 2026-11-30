@@ -10,6 +10,7 @@
   --card: #0e161d;
   --card-hi: #131e27;
   --overlay: rgba(14, 22, 29, 0.95);
+  --overlay-ink: #e6edf3;
   --shadow: rgba(0, 0, 0, 0.55);
   --text: #e6edf3;
   --muted: #8b9aa8;
@@ -49,6 +50,7 @@
   --card: #ffffff;
   --card-hi: #fbf3f8;
   --overlay: rgba(var(--ink), 0.97);
+  --overlay-ink: #ffffff;
   --shadow: rgba(90, 40, 75, 0.14);
   --text: #2a1a25;
   --muted: #76636f;
@@ -84,7 +86,8 @@
   --panel: #ffffff;
   --card: #ffffff;
   --card-hi: #fffafd;
-  --overlay: rgba(74, 58, 92, 0.95);
+  --overlay: rgba(255, 255, 255, 0.97);
+  --overlay-ink: #4a3a5c;
   --shadow: rgba(170, 120, 190, 0.2);
   --text: #4a3a5c;
   --muted: #8a7a9c;
@@ -115,6 +118,14 @@
 :root[data-theme="light"] .cell[data-level="2"], :root[data-theme="pastel"] .cell[data-level="2"] { background: #d9a9c9; }
 
 [hidden] { display: none !important; }
+
+/* Habit and water tracking switched off in Settings: hide everything that belongs to them */
+.no-habits [data-feature="habits"], .no-water [data-feature="water"] { display: none !important; }
+/* …and let the Dashboard cards close the gap */
+.no-habits .chart-card, .no-water .chart-card { grid-column: 1 / -1; }
+.no-habits.no-water #workouts { grid-column: span 2; }
+/* Three tiles on a phone: the last one gets the full row instead of sitting alone */
+@media (max-width: 520px) { .no-habits.no-water .stats [data-tile="minutes"] { grid-column: 1 / -1; } }
 
 /* Safety net: nothing can make the page wider than the screen and let it slide sideways */
 html, body { overflow-x: clip; }
@@ -450,6 +461,7 @@ select option { background: var(--panel); }
   border: 1px solid var(--border-strong);
   border-radius: 14px;
   background: var(--overlay);
+  color: var(--overlay-ink);
   backdrop-filter: blur(8px);
   pointer-events: none;
   white-space: nowrap;
@@ -549,6 +561,7 @@ button.chip:hover { background: rgba(var(--ink), 0.05); }
   border-radius: 16px;
   line-height: 1.4;
   background: var(--overlay);
+  color: var(--overlay-ink);
   box-shadow: 0 10px 30px var(--shadow);
   font-size: 0.9rem;
   animation: toast-in 0.3s ease-out;
@@ -736,6 +749,7 @@ select.compact { flex: 0 1 12rem; padding-top: 0.45rem; padding-bottom: 0.45rem;
   border: 1px solid color-mix(in srgb, var(--accent-strong) 40%, transparent);
   border-radius: 999px;
   background: var(--overlay);
+  color: var(--overlay-ink);
   font-size: 0.8rem;
   white-space: nowrap;
   pointer-events: none;
@@ -1515,6 +1529,7 @@ select.compact { flex: 0 1 12rem; padding-top: 0.45rem; padding-bottom: 0.45rem;
 
 @media (max-width: 1100px) {
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .no-habits.no-water #workouts { grid-column: auto; }
   .explorer { grid-template-columns: 1fr; }
   .model { height: 480px; }
   .recap { grid-column: 1 / -1; }

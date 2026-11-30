@@ -78,8 +78,8 @@ function render(state) {
       <div class="recap-metrics">
         <div><span class="tile-label">Workouts</span><strong>${last.workouts}</strong>${delta(last.workouts, before.workouts)}</div>
         <div><span class="tile-label">Active minutes</span><strong>${last.minutes}</strong>${delta(last.minutes, before.minutes)}</div>
-        <div><span class="tile-label">Habits done</span><strong>${last.habitPct}%</strong>${delta(last.habitPct, before.habitPct, " pts")}</div>
-        <div><span class="tile-label">Water / day</span><strong>${last.waterAvg}</strong>${delta(last.waterAvg, before.waterAvg)}</div>
+        <div data-feature="habits"><span class="tile-label">Habits done</span><strong>${last.habitPct}%</strong>${delta(last.habitPct, before.habitPct, " pts")}</div>
+        <div data-feature="water"><span class="tile-label">Water / day</span><strong>${last.waterAvg}</strong>${delta(last.waterAvg, before.waterAvg)}</div>
       </div>
       <ul class="recap-highlights">
         ${last.bestDay ? `<li>⭐ Best day: <strong>${formatKey(last.bestDay.date, { weekday: "long" })}</strong> with ${last.bestDay.minutes} active min</li>` : ""}

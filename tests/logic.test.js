@@ -27,16 +27,18 @@ import { coverCrop, shareSummary, fileName, renameSession } from "../js/features
 import { getState, replace } from "../js/store.js";
 import { setsByMuscle, guideExercises, searchGuide } from "../js/features/guide.js";
 import { heroContent } from "../js/features/hero.js";
+import { hiddenRings, tileShown } from "../js/utils/features.js";
 import { weekSeries } from "../js/features/stats.js";
 import { muscleLoad, readiness, chooseFocus, buildPlan, prescribe, planExercises, GOALS, UPPER, LOWER } from "../js/features/coach.js";
 import { EXERCISES as LIB } from "../js/data/exercises.js";
 
 const today = new Date(2026, 9, 26); // Monday 26 Oct 2026
 
+// Most tests have every feature switched on; the feature tests switch them off
 function state(overrides = {}) {
   return {
     version: SCHEMA_VERSION,
-    settings: { ...DEFAULT_SETTINGS },
+    settings: { ...DEFAULT_SETTINGS, showHabits: true, showWater: true },
     habits: [],
     workouts: [],
     water: {},
@@ -823,4 +825,30 @@ test("coach: when both halves are tired it says so, and after training it shows 
   const today = buildPlan(coachState(beginner, [workout(NOW - 2 * HOUR, "back-squat", 3)]), NOW);
   assert.equal(today.trainedToday, true);
   assert.equal(buildPlan(coachState(beginner), NOW).trainedToday, false);
+});
+
+// ---------- Switching off habits and water ----------
+
+test("habits and water are off by default, and switching them off hides their rings and tiles", () => {
+  assert.equal(DEFAULT_SETTINGS.showHabits, false);
+  assert.equal(DEFAULT_SETTINGS.showWater, false);
+  const off = { ...DEFAULT_SETTINGS };
+  assert.deepEqual(hiddenRings(off), ["habits", "water"]);
+  assert.deepEqual(["habits", "streak", "workouts", "water", "sets", "minutes"].filter((t) => tileShown(off, t)), ["workouts", "sets", "minutes"]);
+  const on = { ...off, showHabits: true, showWater: true };
+  assert.deepEqual(["habits", "streak", "workouts", "water", "sets", "minutes"].filter((t) => tileShown(on, t)), ["habits", "streak", "workouts", "water"]);
+  assert.equal(tileShown({ ...on, hiddenTiles: ["streak"] }, "streak"), false, "hiding a tile still works");
+});
+
+test("with habits and water off: no habit or water celebrations, and the hero counts workouts", () => {
+  const off = (o = {}) => ({ ...state(o), settings: { ...DEFAULT_SETTINGS } });
+  const done = off({ habits: [{ id: "a", name: "Read", createdAt: "2026-10-01", doneDates: ["2026-10-26"] }], water: { "2026-10-26": 99 } });
+  assert.deepEqual(newMilestones(milestones(off(), "2026-10-26"), milestones(done, "2026-10-26")), []);
+
+  const morning = new Date(2026, 9, 28, 9);
+  const h = heroContent(off({ workouts: [{ id: "w", type: "Run", minutes: 40, date: "2026-10-26" }] }), morning);
+  assert.equal(h.kicker, "1 workout this week");
+  assert.equal(heroContent({ ...off({ workouts: [{ id: "w", type: "Run", minutes: 40, date: "2026-10-26" }] }), coach: { goal: "fit", equipment: "home", minutes: 35, level: "beginner", days: 3 } }, morning).kicker, "1 of 3 workouts this week");
+  assert.equal(h.sub, "0 of 1 ring closed · no workout yet today", "only the move ring counts");
+  assert.equal(heroContent(off(), morning).kicker, "First workout of the week");
 });

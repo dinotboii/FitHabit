@@ -5,12 +5,15 @@ import { update, subscribe, reset, replace, getState } from "../store.js";
 import { parseBackup, serializeBackup, backupFileName } from "../storage.js";
 import { play } from "../utils/sound.js";
 import { skipNextCelebration } from "./feedback.js";
+import { tileShown } from "../utils/features.js";
 
 export const TILES = [
   { id: "habits", label: "Habits today" },
   { id: "streak", label: "Best streak" },
   { id: "workouts", label: "Workouts this week" },
   { id: "water", label: "Water today" },
+  { id: "sets", label: "Sets this week" },
+  { id: "minutes", label: "Active today" },
 ];
 
 export const RINGS = [
@@ -101,6 +104,18 @@ function render(state) {
   setField(document.getElementById("set-mood"), s.showMood);
   setField(document.getElementById("set-banner"), s.showRecapBanner);
   setField(document.getElementById("set-sound"), s.sound);
+
+  // Habit and water tracking: switched off, their parts of the app (and their settings) are hidden
+  setField(document.getElementById("set-habits"), s.showHabits);
+  setField(document.getElementById("set-water-track"), s.showWater);
+  document.body.classList.toggle("no-habits", !s.showHabits);
+  document.body.classList.toggle("no-water", !s.showWater);
+  const available = { ...s, hiddenTiles: [] };
+  for (const box of document.querySelectorAll("[data-tile-toggle]")) box.closest(".switch-row").hidden = !tileShown(available, box.dataset.tileToggle);
+  for (const box of document.querySelectorAll("[data-ring-toggle]")) {
+    const id = box.dataset.ringToggle;
+    box.closest(".switch-row").hidden = (id === "habits" && !s.showHabits) || (id === "water" && !s.showWater);
+  }
   // With "Match my device" on, no card is picked; the one being shown right now gets a dashed outline
   const shown = resolveTheme(s.theme, lightQuery().matches);
   for (const radio of document.querySelectorAll('input[name="theme"]')) {
@@ -193,6 +208,8 @@ export function mount() {
 
   tiles.addEventListener("change", (e) => setShown("hiddenTiles", e.target.dataset.tileToggle, e.target.checked));
   rings.addEventListener("change", (e) => setShown("hiddenRings", e.target.dataset.ringToggle, e.target.checked));
+  document.getElementById("set-habits").addEventListener("change", (e) => setSetting("showHabits", e.target.checked));
+  document.getElementById("set-water-track").addEventListener("change", (e) => setSetting("showWater", e.target.checked));
   document.getElementById("set-mood").addEventListener("change", (e) => setSetting("showMood", e.target.checked));
   document.getElementById("set-banner").addEventListener("change", (e) => setSetting("showRecapBanner", e.target.checked));
   document.getElementById("set-sound").addEventListener("change", (e) => {

@@ -6,6 +6,7 @@
 //     name: "", theme: "dark" | "light" | "pastel" | "system",
 //     waterGoal: 8, moveGoal: 30, sound: true, recapSeen: "2026-10-26" | null,
 //     hiddenTiles: ["streak", ...], hiddenRings: ["move", ...], showMood: true, showRecapBanner: true,
+//     showHabits: false, showWater: false,   habit and water tracking, off unless switched on in Settings
 //     restSeconds: 90,
 //   },
 //   habits:   [{ id, name, createdAt: "2026-10-01", doneDates: ["2026-10-26", ...] }],
@@ -35,6 +36,8 @@ export const DEFAULT_SETTINGS = {
   hiddenRings: [],
   showMood: true,
   showRecapBanner: true,
+  showHabits: false,
+  showWater: false,
   restSeconds: 90,
 };
 
@@ -227,6 +230,8 @@ export function normalizeData(data, today = dateKey()) {
       hiddenRings: pick("hiddenRings", isStrList),
       showMood: pick("showMood", isBool),
       showRecapBanner: pick("showRecapBanner", isBool),
+      showHabits: pick("showHabits", isBool),
+      showWater: pick("showWater", isBool),
       restSeconds: pick("restSeconds", intIn(10, 600)),
     },
     habits,
