@@ -13,7 +13,7 @@ Deleting a habit or workout shows an **Undo** toast for a few seconds. Habits re
 
 It also has celebrations (confetti and toasts for finishing all habits, hitting your water goal or setting a new record) and small synthesised sounds (toggle with the speaker button).
 
-Built with plain HTML, CSS and JavaScript (ES modules), with no install or build step. Data is saved in your browser (localStorage).
+Built with plain HTML, CSS and JavaScript (ES modules), with no install or build step. A small service worker (`sw.js`) makes it load the newest version whenever you are online and keep working offline. Data is saved in your browser (localStorage).
 
 ## Run it
 

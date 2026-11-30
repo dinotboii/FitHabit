@@ -68,5 +68,8 @@ for (const feature of [feedback, settings, hero, stats, ring, mood, habits, wate
   feature.mount();
 }
 
+// Always load the newest version when online, and keep working offline (see sw.js)
+navigator.serviceWorker?.register("sw.js").catch(() => {});
+
 window.addEventListener("hashchange", showView);
 showView();
